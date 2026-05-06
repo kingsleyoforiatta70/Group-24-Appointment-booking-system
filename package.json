@@ -1,0 +1,11 @@
+{
+  "name": "abms-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "setup": "npm run install:all && cd server && copy .env.example .env"
+  }
+}

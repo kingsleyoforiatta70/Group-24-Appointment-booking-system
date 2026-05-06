@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  phone        String?
+  role         String        @default("CLIENT")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  appointments Appointment[]
+}
+
+model Service {
+  id           Int           @id @default(autoincrement())
+  name         String
+  description  String
+  duration     Int
+  price        Float
+  category     String
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  appointments Appointment[]
+  slots        TimeSlot[]
+}
+
+model TimeSlot {
+  id          Int          @id @default(autoincrement())
+  serviceId   Int
+  service     Service      @relation(fields: [serviceId], references: [id])
+  date        DateTime
+  startTime   String
+  endTime     String
+  isAvailable Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  appointment Appointment?
+}
+
+model Appointment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  serviceId Int
+  service   Service  @relation(fields: [serviceId], references: [id])
+  slotId    Int      @unique
+  slot      TimeSlot @relation(fields: [slotId], references: [id])
+  status    String   @default("PENDING")
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
